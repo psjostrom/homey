@@ -70,14 +70,16 @@ Authentication uses:
 Authorization: Bearer <HOMEY_TOKEN>
 ```
 
-The command reads the token from `HOMEY_TOKEN`. Set the actual Homey address in
+The command reads the token from `HOMEY_TOKEN`. `HOMEY_TOKEN` can also hold a
+1Password secret reference such as `op://Private/Homey/token`, and the command
+resolves it with `op read`. Set the actual Homey address in
 the shell context used for the request; the command file contains the current
 local default. Collection and card endpoints require a trailing slash. Flow
 ID `PUT` and `DELETE` endpoints intentionally omit it; keep those URL forms
 distinct. Collection example:
 
 ```sh
-TOKEN="$HOMEY_TOKEN"
+TOKEN="$HOMEY_TOKEN"; [[ $TOKEN == op://* ]] && TOKEN="$(op read "$TOKEN")"
 IP="<HOMEY_IP>"
 curl -s \
   -H "Authorization: Bearer $TOKEN" \
@@ -93,7 +95,7 @@ Discovery always comes before flow construction. List devices and the three
 card families:
 
 ```sh
-TOKEN="$HOMEY_TOKEN"
+TOKEN="$HOMEY_TOKEN"; [[ $TOKEN == op://* ]] && TOKEN="$(op read "$TOKEN")"
 IP="<HOMEY_IP>"
 
 curl -s -H "Authorization: Bearer $TOKEN" \

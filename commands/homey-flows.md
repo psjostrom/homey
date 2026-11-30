@@ -13,14 +13,14 @@ Create and manage flows on Homey Pro via the local REST API.
 - **Auth:** `Authorization: Bearer {TOKEN}` — Personal Access Token from my.homey.app
 - **Collection and card endpoints require trailing slash** (e.g., `/api/manager/flow/flow/`)
 - **Flow ID PUT/DELETE endpoints omit trailing slash** (e.g., `/api/manager/flow/flow/{id}`)
-- **Token env var:** `HOMEY_TOKEN`
+- **Token env var:** `HOMEY_TOKEN`. It holds the token or a 1Password secret reference (`op://…`), which `op read` resolves
 
 ## Discovery — Always Do First
 
 Before creating flows, discover device IDs and available flow cards:
 
 ```bash
-TOKEN="$HOMEY_TOKEN"; IP="192.168.1.4"
+TOKEN="$HOMEY_TOKEN"; [[ $TOKEN == op://* ]] && TOKEN="$(op read "$TOKEN")"; IP="192.168.1.4"
 
 # List all devices with capabilities
 curl -s -H "Authorization: Bearer $TOKEN" "http://$IP/api/manager/devices/device/"
